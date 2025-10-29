@@ -7,10 +7,10 @@ from pathlib import Path
 from docling.document_converter import DocumentConverter
 from docling.chunking import HybridChunker
 
-def pdf_to_md_and_chunks(pdf_path: str):
-    """Converte um PDF em Markdown e o divide em pedaços (chunks) enriquecidos."""
+def doc_to_md_and_chunks(doc_path: str):
+    """Converte um documento em Markdown e o divide em pedaços (chunks) enriquecidos."""
     converter = DocumentConverter()
-    dl_doc = converter.convert(source=pdf_path).document
+    dl_doc = converter.convert(source=doc_path).document
 
     full_markdown = dl_doc.export_to_markdown()
 
