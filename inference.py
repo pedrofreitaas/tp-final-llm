@@ -1,8 +1,12 @@
+import os
+from random import random
 import ollama
-from src.chroma.client import collection
+from src.chroma.query import query, mmr, max_means, max_min
 import json
 import time
 from typing import TypedDict
+
+mock = False
 
 class QuestionItem(TypedDict):
     instruction: str
@@ -109,6 +113,9 @@ def time_function(func, *args, **kwargs):
     return result, elapsed_time
 
 def inference(system: str, user: str) -> str:
+    if mock:
+        return "This is a mock response."
+
     response = ollama.chat(
         model='llama3.2',
         messages=[
@@ -122,50 +129,67 @@ def inference(system: str, user: str) -> str:
 def generate_query_string(text_input: str) -> str:
     return inference(query_string_prompt, text_input)
 
-def rag(query_string: str):
-    return collection.query(
-        query_texts=[query_string],
-        n_results=2
-    )
+def save_results(results: dict, path: str) -> None:
+    results_json = {}
+    with open(path, "r", encoding="utf-8") as f:
+        try:
+            results_json = json.load(f)
+        except json.JSONDecodeError:
+            results_json = {}
 
-def save_results(question: str, query_string: str, results_ids: list[str], answer: str, query_string_secs: str, inference_secs: float, rag_secs):
-    output = {
-        "question": question,
-        "query_string": query_string,
-        "results_ids": results_ids,
-        "final_answer": answer,
-        "query_string_time_secs": query_string_secs,
-        "inference_time_secs": inference_secs,
-        "rag_time_secs": rag_secs,
-        "total_time_secs": query_string_secs + inference_secs + rag_secs
+    if "results" not in results_json:
+        results_json["results"] = []
+
+    results_json["results"].append(results)
+
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(results_json, f, indent=2)
+
+def save_error(run_data: dict, error_msg: str, path: str) -> None:
+    error_data = {
+        "error": error_msg,
+        "instruction": run_data['instruction'],
+        "input": run_data['input'],
+        "output": run_data['output'],
+        "k": run_data['k']
     }
 
-    with open("results.json", "w") as f:
-        json.dump(output, f, indent=4)
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(error_data) + "\n")
 
-def pipeline(question: str):
+def pipeline(id: int, question: str, k: int, expected_answer: str, results_path: str) -> dict:
+    results = {
+        "id": id,
+        "question": question,
+        "expected_answer": expected_answer,
+        "k": k
+    }
+
     query_string, query_string_secs = time_function(generate_query_string, question)
+    results["query_string"] = query_string
+    results["query_string_time_secs"] = query_string_secs
 
-    results, rag_secs = time_function(rag, query_string)
+    query_functions = [query, mmr, max_means, max_min]
+    query_result_key_name_prefix = ["default", "mmr", "max_means", "max_min"]
 
-    results_ids = results['ids'][0]
-    documents = results['documents'][0]
+    for query_func, key_prefix in zip(query_functions, query_result_key_name_prefix):
+        rag, rag_secs = time_function(query_func, query_string, k)
 
-    sys_prompt = answer_agent_prompt(documents)
+        results_ids = rag['ids'][0]
+        documents = rag['documents'][0]
 
-    final_answer, inference_secs = time_function(
-        inference, system=sys_prompt, user=question
-    )
+        sys_prompt = answer_agent_prompt(documents)
 
-    save_results(
-        question=question,
-        query_string=query_string,
-        results_ids=results_ids,
-        answer=final_answer,
-        query_string_secs=query_string_secs,
-        inference_secs=inference_secs,
-        rag_secs=rag_secs
-    )
+        final_answer, inference_secs = time_function(
+            inference, system=sys_prompt, user=question
+        )
+
+        results[f'{key_prefix}_retrieved_ids'] = results_ids
+        results[f'{key_prefix}_final_answer'] = final_answer
+        results[f'{key_prefix}_inference_time_secs'] = inference_secs
+        results[f'{key_prefix}_rag_time_secs'] = rag_secs
+
+    save_results(results, results_path)
 
 def load_questions(path: str) -> list[QuestionItem]:
     items = []
@@ -177,7 +201,25 @@ def load_questions(path: str) -> list[QuestionItem]:
 
 if __name__ == "__main__":
     questions = load_questions("questions/questions.jsonl")
+    results_path = "results.json"
 
-    question = questions[0]['instruction'] + "\n" + questions[0]['input']
+    if not os.path.exists(results_path):
+        with open(results_path, "w", encoding="utf-8") as f:
+            f.write("{}\n")
 
-    pipeline(question)
+    ks = [25, 50, 100]
+
+    for idx, question in enumerate(questions):
+        for k in ks:
+            try:
+                question_text = question['instruction'] + "\n" + question['input']
+                pipeline(idx, question_text, k=k, expected_answer=question['output'], results_path=results_path)
+                    
+            except Exception as e:
+                question_with_k = {
+                    "instruction": question['instruction'],
+                    "input": question['input'],
+                    "output": question['output'],
+                    "k": k
+                }
+                save_error(question_with_k, str(e), "errors.jsonl")
