@@ -2,14 +2,20 @@
 Chroma client setup with Ollama embedding function.
 """
 
+import os
 import chromadb
 from chromadb.utils.embedding_functions import OllamaEmbeddingFunction
+from dotenv import load_dotenv
+
+load_dotenv()
+
+print(os.getenv("OLLAMA_HOST")) #"http://localhost:11434"
 
 EMBEDDING_MODEL_NAME = "mxbai-embed-large"
 
 ollamaEmbed = OllamaEmbeddingFunction(
     model_name=EMBEDDING_MODEL_NAME,
-    url="http://localhost:11434",
+    url=os.getenv("OLLAMA_HOST"),
     timeout=1000
 )
 

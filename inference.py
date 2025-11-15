@@ -1,10 +1,17 @@
 import os
 from random import random
-import ollama
+from ollama import Client
 from src.chroma.query import query, mmr, max_means, max_min
 import json
 import time
 from typing import TypedDict
+from dotenv import load_dotenv
+
+load_dotenv(override=True)
+
+print(os.getenv("OLLAMA_HOST"))
+
+llamaClient = Client(host=os.getenv("OLLAMA_HOST"))
 
 mock = False
 
@@ -116,7 +123,7 @@ def inference(system: str, user: str) -> str:
     if mock:
         return "This is a mock response."
 
-    response = ollama.chat(
+    response = llamaClient.chat(
         model='llama3.2',
         messages=[
             {'role': 'system', 'content': system},
@@ -158,6 +165,8 @@ def save_error(run_data: dict, error_msg: str, path: str) -> None:
         f.write(json.dumps(error_data) + "\n")
 
 def pipeline(id: int, question: str, k: int, expected_answer: str, results_path: str) -> dict:
+    print(f"Processing question ID {id} with k={k}...")
+
     results = {
         "id": id,
         "question": question,
@@ -169,11 +178,14 @@ def pipeline(id: int, question: str, k: int, expected_answer: str, results_path:
     results["query_string"] = query_string
     results["query_string_time_secs"] = query_string_secs
 
+    print(f"Generated query string in {query_string_secs:.2f} seconds.")
+
     query_functions = [query, mmr, max_means, max_min]
     query_result_key_name_prefix = ["default", "mmr", "max_means", "max_min"]
 
     for query_func, key_prefix in zip(query_functions, query_result_key_name_prefix):
         rag, rag_secs = time_function(query_func, query_string, k)
+        print(f"Retrieved documents using {key_prefix} in {rag_secs:.2f} seconds.")
 
         results_ids = rag['ids'][0]
         documents = rag['documents'][0]
@@ -183,13 +195,19 @@ def pipeline(id: int, question: str, k: int, expected_answer: str, results_path:
         final_answer, inference_secs = time_function(
             inference, system=sys_prompt, user=question
         )
+        
+        print(f"Generated final answer using {key_prefix} in {inference_secs:.2f} seconds.")
 
         results[f'{key_prefix}_retrieved_ids'] = results_ids
         results[f'{key_prefix}_final_answer'] = final_answer
         results[f'{key_prefix}_inference_time_secs'] = inference_secs
         results[f'{key_prefix}_rag_time_secs'] = rag_secs
 
+    print("Saving results...")
+
     save_results(results, results_path)
+
+    print(f"Finished processing question ID {id}.\n")
 
 def load_questions(path: str) -> list[QuestionItem]:
     items = []
@@ -214,7 +232,7 @@ if __name__ == "__main__":
             try:
                 question_text = question['instruction'] + "\n" + question['input']
                 pipeline(idx, question_text, k=k, expected_answer=question['output'], results_path=results_path)
-                    
+
             except Exception as e:
                 question_with_k = {
                     "instruction": question['instruction'],
