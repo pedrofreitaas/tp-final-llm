@@ -9,8 +9,6 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-print(os.getenv("OLLAMA_HOST")) #"http://localhost:11434"
-
 EMBEDDING_MODEL_NAME = "mxbai-embed-large"
 
 ollamaEmbed = OllamaEmbeddingFunction(
@@ -20,9 +18,9 @@ ollamaEmbed = OllamaEmbeddingFunction(
 )
 
 chroma_client = chromadb.CloudClient(
-  api_key='ck-9pBCsTmszbHL9etHbvwQnShrarM1h1fAzCkX1c8e4KeG',
-  tenant='5831af99-1616-4de5-ad28-1fe239aacdaa',
-  database='llm0-tp-final'
+  api_key=os.getenv("CHROMA_API_KEY"),
+  tenant=os.getenv("CHROMA_TENANT"),
+  database=os.getenv("CHROMA_DB")
 )
 
 collection = chroma_client.get_or_create_collection(
