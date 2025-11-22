@@ -1,0 +1,74 @@
+{
+  "global_overview": {
+    "records": 300,
+    "inference_calls": 1200,
+    "total_pipeline_time": {
+      "total": 122014.100,
+      "avg_per_record": 406.714
+    },
+    "inference_time": {
+      "total": 109319.412,
+      "avg_per_call": 91.100,
+      "avg_per_record": 364.398
+    },
+    "query_string_time": {
+      "total": 4259.374,
+      "avg_per_record": 14.198
+    }
+  },
+  "pipeline_time_by_k": [
+    { "k": 25, "total": 42038.406, "avg_per_record": 420.384, "records": 100 },
+    { "k": 50, "total": 39408.076, "avg_per_record": 394.081, "records": 100 },
+    { "k": 100, "total": 40567.618, "avg_per_record": 405.676, "records": 100 }
+  ],
+  "rag_techniques": [
+    {
+      "name": "default",
+      "rag_time": { "total": 2061.966, "avg_per_record": 6.873 },
+      "inference_time": { "total": 17936.825, "avg_per_record": 59.789 },
+      "pipeline_total": { "total": 19998.79, "avg_per_record": 66.663 }
+    },
+    {
+      "name": "mmr",
+      "rag_time": { "total": 2059.780, "avg_per_record": 6.866 },
+      "inference_time": { "total": 31103.873, "avg_per_record": 103.680 },
+      "pipeline_total": { "total": 33163.653, "avg_per_record": 110.546 }
+    },
+    {
+      "name": "max_means",
+      "rag_time": { "total": 2236.439, "avg_per_record": 7.455 },
+      "inference_time": { "total": 30532.658, "avg_per_record": 101.776 },
+      "pipeline_total": { "total": 32769.097, "avg_per_record": 109.230 }
+    },
+    {
+      "name": "max_min",
+      "rag_time": { "total": 2077.131, "avg_per_record": 6.924 },
+      "inference_time": { "total": 29746.056, "avg_per_record": 99.154 },
+      "pipeline_total": { "total": 31823.187, "avg_per_record": 106.077 }
+    }
+  ],
+  "fastest_questions": [
+    { "id": 5, "total_time": 262.393 },
+    { "id": 99, "total_time": 272.817 },
+    { "id": 55, "total_time": 275.897 },
+    { "id": 59, "total_time": 277.888 },
+    { "id": 69, "total_time": 281.314 },
+    { "id": 80, "total_time": 283.233 },
+    { "id": 5, "total_time": 286.556 },
+    { "id": 17, "total_time": 287.405 },
+    { "id": 55, "total_time": 290.681 },
+    { "id": 46, "total_time": 294.980 }
+  ],
+  "slowest_questions": [
+    { "id": 38, "total_time": 686.093 },
+    { "id": 1, "total_time": 669.985 },
+    { "id": 30, "total_time": 643.060 },
+    { "id": 30, "total_time": 628.084 },
+    { "id": 60, "total_time": 606.095 },
+    { "id": 79, "total_time": 605.859 },
+    { "id": 1, "total_time": 596.411 },
+    { "id": 30, "total_time": 594.593 },
+    { "id": 15, "total_time": 588.187 },
+    { "id": 70, "total_time": 587.759 }
+  ]
+}

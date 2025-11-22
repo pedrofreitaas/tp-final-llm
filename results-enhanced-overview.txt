@@ -1,0 +1,86 @@
+============ GLOBAL OVERVIEW ============
+Number of records: 300
+Number of inference calls (records x techniques): 1200
+
+=== Total pipeline time (query + all RAG + all inference) ===
+Total time: 122014.100 s
+Average total time per record: 406.714 s
+
+=== Inference time (global) ===
+Total inference time (all techniques): 109319.412 s
+Average inference time per call: 91.100 s
+Average inference time per record (sum of all techniques): 364.398 s
+
+=== Query string generation time ===
+Total query string time: 4259.374 s
+Average query string time per record: 14.198 s
+
+=== Time by k (total pipeline time per k) ===
+k = 25: total = 42038.406 s, average per record = 420.384 s (records = 100)
+k = 50: total = 39408.076 s, average per record = 394.081 s (records = 100)
+k = 100: total = 40567.618 s, average per record = 405.676 s (records = 100)
+
+=== Time by RAG technique ===
+Technique: default
+  RAG time      -> total = 2061.966 s, avg per record = 6.873 s
+  Inference time-> total = 17936.825 s, avg per record = 59.789 s
+  Pipeline total-> total = 19998.790 s, avg per record = 66.663 s
+
+Technique: mmr
+  RAG time      -> total = 2059.780 s, avg per record = 6.866 s
+  Inference time-> total = 31103.873 s, avg per record = 103.680 s
+  Pipeline total-> total = 33163.653 s, avg per record = 110.546 s
+
+Technique: max_means
+  RAG time      -> total = 2236.439 s, avg per record = 7.455 s
+  Inference time-> total = 30532.658 s, avg per record = 101.776 s
+  Pipeline total-> total = 32769.097 s, avg per record = 109.230 s
+
+Technique: max_min
+  RAG time      -> total = 2077.131 s, avg per record = 6.924 s
+  Inference time-> total = 29746.056 s, avg per record = 99.154 s
+  Pipeline total-> total = 31823.187 s, avg per record = 106.077 s
+
+============ TOP FASTEST QUESTIONS ============
+1. id = 5, total_time = 262.393 s
+   question: Discuss the advantages of using microservices architecture. What are the advantages of utilizing mic...
+2. id = 99, total_time = 272.817 s
+   question: Discuss unique security challenges in microservices architecture. What specific security challenges ...
+3. id = 55, total_time = 275.897 s
+   question: Explain the fundamental concepts of Microservices Architecture. Could you elaborate on the fundament...
+4. id = 59, total_time = 277.888 s
+   question: Explain the fundamental concept of Microservices Architecture in detail. What are the key principles...
+5. id = 69, total_time = 281.314 s
+   question: Explain the importance of architectural patterns for scalability in designing systems that can grow ...
+6. id = 80, total_time = 283.233 s
+   question: Explain the fundamental concept of Microservices Architecture in detail. What is the fundamental con...
+7. id = 5, total_time = 286.556 s
+   question: Discuss the advantages of using microservices architecture. What are the advantages of utilizing mic...
+8. id = 17, total_time = 287.405 s
+   question: Explain the core principles of event-driven architecture. What are the key principles of event-drive...
+9. id = 55, total_time = 290.681 s
+   question: Explain the fundamental concepts of Microservices Architecture. Could you elaborate on the fundament...
+10. id = 46, total_time = 294.980 s
+   question: Explain the core principles of Event-Driven Architecture. What are the core principles of Event-Driv...
+
+============ TOP SLOWEST QUESTIONS ============
+1. id = 38, total_time = 686.093 s
+   question: Discuss how SOLID principles can help mitigate architectural anti-patterns, such as the God Object o...
+2. id = 1, total_time = 669.985 s
+   question: Explain the SOLID principles in detail, focusing on their role in software architecture. Can you dis...
+3. id = 30, total_time = 643.060 s
+   question: Explain a subject or topic related to Software Design Principles in detail. Can you discuss the Inte...
+4. id = 30, total_time = 628.084 s
+   question: Explain a subject or topic related to Software Design Principles in detail. Can you discuss the Inte...
+5. id = 60, total_time = 606.095 s
+   question: Discuss how the Zachman Framework can be used to design data-driven architectures. Can you explain h...
+6. id = 79, total_time = 605.859 s
+   question: Explain the concept of Architectural Patterns for Edge AI in detail. What are some effective archite...
+7. id = 1, total_time = 596.411 s
+   question: Explain the SOLID principles in detail, focusing on their role in software architecture. Can you dis...
+8. id = 30, total_time = 594.593 s
+   question: Explain a subject or topic related to Software Design Principles in detail. Can you discuss the Inte...
+9. id = 15, total_time = 588.187 s
+   question: Discuss the Single Responsibility Principle (SRP) and its role in ensuring that a class has only one...
+10. id = 70, total_time = 587.759 s
+   question: Discuss how CI/CD practices support software evolvability. How do Continuous Integration and Continu...
