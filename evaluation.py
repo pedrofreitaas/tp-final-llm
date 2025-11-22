@@ -14,6 +14,7 @@ OUTPUT_PATH = "results_enhanced.json"
 
 def main() -> None:
     results = load_results(INPUT_PATH)
+    print(len(results))
     results = results[:5]
 
     add_rouge_l_scores(results)
