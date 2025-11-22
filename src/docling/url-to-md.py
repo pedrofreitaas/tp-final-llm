@@ -4,6 +4,7 @@ from docling.datamodel.pipeline_options import PdfPipelineOptions, BaseOptions
 from docling.datamodel.base_models import InputFormat
 from urllib.parse import urlparse
 from typing import Optional
+import trafilatura
 
 def save_url_as_markdown(url: str, output_path: str) -> str:
     """
@@ -24,6 +25,12 @@ def save_url_as_markdown(url: str, output_path: str) -> str:
     result = converter.convert(url)
     markdown = result.document.export_to_markdown()
     
+    if markdown.strip() == "":
+        downloaded = trafilatura.fetch_url(url)
+
+        if downloaded:
+            markdown = trafilatura.extract(downloaded, output_format="markdown", include_formatting=True)
+            
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(markdown)

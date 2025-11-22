@@ -5,15 +5,18 @@ Populate the Chroma collection with initial documents.
 from pathlib import Path
 from src.chroma.client import collection
 from src.docling.client import doc_to_md_and_chunks
+import os
+
 
 def populate(documents_path: str):
     """Popula a coleção Chroma com documentos de um diretório."""
     doc_path = Path(documents_path)
     if not doc_path.exists() or not doc_path.is_dir():
-        raise ValueError(f"O caminho fornecido não é um diretório válido: {documents_path}")
+        raise ValueError(
+            f"O caminho fornecido não é um diretório válido: {documents_path}")
 
     all_chunks = []
-    
+
     for pdf_file in doc_path.glob("*.pdf"):
         print(f"Processando: {pdf_file}")
         md, chunks = doc_to_md_and_chunks(str(pdf_file))
@@ -38,13 +41,16 @@ def populate(documents_path: str):
             chunk["meta"] = meta
         all_chunks.extend(chunks)
 
-    # Inserir todos os chunks na coleção Chroma
-    documents = [chunk["enriched_text"] for chunk in all_chunks]
-    ids = [chunk["meta"]["id"] for chunk in all_chunks]
+    batch_size = int(os.getenv("CHROMA_BATCH_SIZE", 10))
 
-    collection.upsert(
-        documents=documents,
-        ids=ids
-    )
+    for i in range(0, len(all_chunks), batch_size):
+        chunks = all_chunks[i:i + batch_size]
+        documents = [chunk["enriched_text"] for chunk in chunks]
+        ids = [chunk["meta"]["id"] for chunk in chunks]
+
+        collection.upsert(
+            documents=documents,
+            ids=ids
+        )
 
     print(f"População concluída. Total de chunks inseridos: {len(all_chunks)}")

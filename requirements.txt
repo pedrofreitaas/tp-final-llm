@@ -152,3 +152,4 @@ websocket-client==1.9.0
 websockets==15.0.1
 xlsxwriter==3.2.9
 zipp==3.23.0
+trafilatura==2.0.0

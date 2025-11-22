@@ -14,7 +14,9 @@ def doc_to_md_and_chunks(doc_path: str):
 
     full_markdown = dl_doc.export_to_markdown()
 
-    chunker = HybridChunker()
+    chunker = HybridChunker(
+        max_chunk_size=512 
+    )
     chunks = []
     for chunk in chunker.chunk(dl_doc=dl_doc):
         enriched = chunker.contextualize(chunk)
