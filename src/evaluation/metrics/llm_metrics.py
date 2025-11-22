@@ -11,7 +11,7 @@ mock = False
 def inference(system: str, user: str) -> str:
     if mock:
         return '{"score": 100, "is_better_than_expected": false}'
-    
+
     response = llamaClient.chat(
         model="qwen2.5:7b",
         messages=[
@@ -96,43 +96,46 @@ def evaluate_with_llm(question: str, expected_answer: str, candidate_answer: str
 
     return score, is_better
 
-def add_llm_scores(results: List[Dict[str, Any]]) -> None:
+def add_llm_scores(result: Dict[str, Any]) -> None:
     """
     Add LLM evaluation scores to each result item.
     """
-    for item in results:
-        question = item.get("question", "") or ""
-        expected_answer = item.get("expected_answer", "") or ""
+    print(f"Processing LLM scores")
+        
+    question = result.get("question", "") or ""
+    expected_answer = result.get("expected_answer", "") or ""
 
-        if not expected_answer.strip():
+    if not expected_answer.strip():
+        return
+
+    for tech in RAG_TECHNIQUES:
+        answer_key = f"{tech}_final_answer"
+        score_key = f"{tech}_llm_score"
+        better_key = f"{tech}_llm_is_better_than_expected"
+        confused_key = f"{tech}_llm_confused"
+
+        candidate = result.get(answer_key, "") or ""
+        if not candidate.strip():
+            result[score_key] = 0.0
+            result[better_key] = False
+            result[confused_key] = False
             continue
 
-        for tech in RAG_TECHNIQUES:
-            answer_key = f"{tech}_final_answer"
-            score_key = f"{tech}_llm_score"
-            better_key = f"{tech}_llm_is_better_than_expected"
-            confused_key = f"{tech}_llm_confused"
-
-            candidate = item.get(answer_key, "") or ""
-            if not candidate.strip():
-                item[score_key] = 0.0
-                item[better_key] = False
-                item[confused_key] = False
-                continue
-
-            try:
-                score, is_better = evaluate_with_llm(
-                    question=question,
-                    expected_answer=expected_answer,
-                    candidate_answer=candidate,
-                )
-                is_confused = (score != 100.0) and bool(is_better)
-                
-                item[score_key] = score
-                item[better_key] = is_better
-                item[confused_key] = is_confused
-            except Exception as e:
-                # Set error indicators when an exception occurs
-                item[score_key] = "<|error|>"
-                item[better_key] = "<|error|>"
-                item[confused_key] = "<|error|>"
+        try:
+            print(f"Evaluating LLM score for technique: {tech}")
+            score, is_better = evaluate_with_llm(
+                question=question,
+                expected_answer=expected_answer,
+                candidate_answer=candidate,
+            )
+            
+            is_confused = (score != 100.0) and bool(is_better)
+            
+            result[score_key] = score
+            result[better_key] = is_better
+            result[confused_key] = is_confused
+        except Exception as e:
+            # Set error indicators when an exception occurs
+            result[score_key] = "<|error|>"
+            result[better_key] = "<|error|>"
+            result[confused_key] = "<|error|>"

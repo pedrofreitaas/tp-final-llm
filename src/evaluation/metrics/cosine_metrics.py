@@ -23,20 +23,21 @@ def compute_text_cosine_similarity(a: str, b: str) -> float:
 
     return float(np.dot(v1, v2) / denom)
 
-def add_cosine_similarity_scores(results: List[Dict[str, Any]]) -> None:
+def add_cosine_similarity_scores(result: Dict[str, Any]) -> None:
     """
     Add cosine similarity scores to each result item.
     """
-    for item in results:
-        reference = item.get("expected_answer", "") or ""
+    print(f"Processing cosine similarity scores")
+    
+    reference = result.get("expected_answer", "") or ""
 
-        for tech in RAG_TECHNIQUES:
-            answer_key = f"{tech}_final_answer"
-            cosine_key = f"{tech}_cosine"
+    for tech in RAG_TECHNIQUES:
+        answer_key = f"{tech}_final_answer"
+        cosine_key = f"{tech}_cosine"
 
-            candidate = item.get(answer_key)
-            if not candidate:
-                continue
+        candidate = result.get(answer_key)
+        if not candidate:
+            continue
 
-            sim = compute_text_cosine_similarity(reference, candidate)
-            item[cosine_key] = sim
+        sim = compute_text_cosine_similarity(reference, candidate)
+        result[cosine_key] = sim
