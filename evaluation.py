@@ -14,14 +14,17 @@ OUTPUT_PATH = "results_enhanced.json"
 
 def main() -> None:
     results = load_results(INPUT_PATH)
-    results = results[:5]
+    
+    for result in results:
+        print(f"Processing item: {result.get('id', 'unknown')} - k={result.get('k', 'unknown')} for metrics enhancement")
+        
+        add_rouge_l_scores(result)
+        add_cosine_similarity_scores(result)
+        add_combined_quality_scores(result, w_rouge=0.5, w_cosine=0.5)
+        add_llm_scores(result)
+        
+        save_results(OUTPUT_PATH, result)
 
-    add_rouge_l_scores(results)
-    add_cosine_similarity_scores(results)
-    add_combined_quality_scores(results, w_rouge=0.5, w_cosine=0.5)
-    add_llm_scores(results)
-
-    save_results(OUTPUT_PATH, results)
 
     metrics = aggregate_metrics(results)
 

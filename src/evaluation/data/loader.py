@@ -9,5 +9,17 @@ def load_results(path: str) -> List[Dict[str, Any]]:
 
 def save_results(path: str, results: List[Dict[str, Any]]) -> None:
     """Save the enhanced results to a JSON file."""
+    results_json = {}
+    with open(path, "r", encoding="utf-8") as f:
+        try:
+            results_json = json.load(f)
+        except json.JSONDecodeError:
+            results_json = {}
+
+    if "results" not in results_json:
+        results_json["results"] = []
+
+    results_json["results"].append(results)
+
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"results": results}, f, ensure_ascii=False, indent=2)
+        json.dump(results_json, f, indent=2)
